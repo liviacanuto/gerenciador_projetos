@@ -1,0 +1,14 @@
+<div id="modalNovaEmpresa" class="modal-overlay">
+    <div class="modal">
+        <h3>Cadastrar Nova Empresa</h3>
+        <form method="POST" action="{% url 'nova_empresa' %}">
+            {% csrf_token %}
+            <input type="text" name="nome" placeholder="Nome da empresa" required>
+            <textarea name="descricao" placeholder="Descrição" rows="3"></textarea>
+            <div class="botoes-modal">
+                <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                <button type="submit" class="btn-confirmar">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>

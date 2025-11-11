@@ -1,0 +1,14 @@
+<div id="modalEditarProjeto" class="modal-overlay">
+    <div class="modal">
+        <h3>Editar Projeto</h3>
+        <form id="formEditarProjeto" method="post">
+            {% csrf_token %}
+            <input type="text" name="nome" id="editNome" required>
+            <textarea name="descricao" id="editDescricao"></textarea>
+            <div class="botoes-modal">
+                <button type="button" class="btn-cancelar" onclick="fecharModal('modalEditarProjeto')">Cancelar</button>
+                <button type="submit" class="btn-confirmar">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>

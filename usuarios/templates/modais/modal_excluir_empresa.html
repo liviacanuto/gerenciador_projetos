@@ -1,0 +1,13 @@
+<div id="modalExcluirEmpresa" class="modal-overlay">
+    <div class="modal">
+        <h3>Excluir Empresa</h3>
+        <p>Tem certeza que deseja excluir <b id="empresaExcluirNome"></b>?</p>
+        <form id="formExcluirEmpresa" method="POST">
+            {% csrf_token %}
+            <div class="botoes-modal">
+                <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                <button type="submit" class="btn-confirmar">Excluir</button>
+            </div>
+        </form>
+    </div>
+</div>

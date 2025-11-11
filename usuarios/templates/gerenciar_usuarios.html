@@ -1,0 +1,312 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Usuários</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f3f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #75777b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 420px;
+        }
+
+        .titulo {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-adicionar {
+            background-color: #74213b;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            float: right;
+        }
+
+        .usuario-item {
+            background-color: #f7f7f7;
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .usuario-nome {
+            font-size: 1em;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-editar, .btn-excluir {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .btn-excluir {
+            color: #74213b;
+        }
+
+        .btn-fechar {
+            background: #1e1e1e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-fechar:hover {
+            background-color: black;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal h3 {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .modal input {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .modal button {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-cancelar {
+            background: #777;
+            color: white;
+        }
+
+        .btn-confirmar {
+            background: #74213b;
+            color: white;
+        }
+
+        .btn-adicionar:hover, .btn-confirmar:hover {
+            background-color: #5f1526;
+        }
+        
+        .btn-cancelar:hover {
+            background-color: #666;
+        }
+
+        .input-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .toggle-senha {
+            position: absolute;
+            right: 12px;
+            top: 42%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .toggle-senha:hover {
+            transform: translateY(-50%) scale(1.1);
+            opacity: 0.8;
+        }
+
+        .toggle-senha svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        #messages {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #74213b;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="titulo">Gerenciar Usuários</span>
+            <button class="btn-adicionar" onclick="abrirModalAdicionar()">Adicionar</button>
+        </div>
+
+        <p><strong>Membros Atuais ({{ usuarios.count }})</strong></p>
+
+        {% for usuario in usuarios %}
+        <div class="usuario-item">
+            <span class="usuario-nome">{{ usuario.usuario }}</span>
+            <div class="botoes">
+                <button class="btn-editar" onclick="abrirModalEditar('{{ usuario.id }}', '{{ usuario.usuario }}', '{{ usuario.senha }}')">✎</button>
+                <button class="btn-excluir" onclick="abrirModalExcluir('{{ usuario.id }}', '{{ usuario.usuario }}')">✕</button>
+            </div>
+        </div>
+        {% empty %}
+        <p>Nenhum usuário cadastrado.</p>
+        {% endfor %}
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="{% url 'dashboard' %}">
+                <button class="btn-fechar">Fechar</button>
+            </a>
+            {% if messages %}
+                <div id="messages">
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="modalAdicionar" class="modal-overlay">
+        <div class="modal">
+            <h3>Adicionar Usuário</h3>
+            <form method="POST" action="{% url 'adicionar_usuario' %}">
+                {% csrf_token %}
+                <input type="text" name="usuario" placeholder="Usuário" required><br>
+                <div class="input-container">
+                    <input type="password" name="senha" placeholder="Senha" required><br>
+                    <span class="toggle-senha" onclick="toggleSenha('editarSenha', this)">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#000000">
+                            <path d="M4 12C4 12 5.6 7 12 7M12 7C18.4 7 20 12 20 12M12 7V4M18 5L16 7.5M6 5L8 7.5M15 13C15 14.6569 13.6569 16 12 16C10.3431 16 9 14.6569 9 13C9 11.3431 10.3431 10 12 10C13.6569 10 15 11.3431 15 13Z" stroke="#545454" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </span>
+                </div>
+                <button type="button" class="btn-cancelar" onclick="fecharModais()">Cancelar</button>
+                <button type="submit" class="btn-confirmar">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalEditar" class="modal-overlay">
+        <div class="modal">
+            <h3>Editar Usuário</h3>
+            <form id="formEditar" method="POST">
+                {% csrf_token %}
+                <input type="text" id="editarUsuario" name="usuario" required><br>
+                <div class="input-container">
+                    <input type="password" id="editarSenha" name="senha" required>
+                    <span class="toggle-senha" onclick="toggleSenha('editarSenha', this)">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#000000">
+                            <path d="M4 12C4 12 5.6 7 12 7M12 7C18.4 7 20 12 20 12M12 7V4M18 5L16 7.5M6 5L8 7.5M15 13C15 14.6569 13.6569 16 12 16C10.3431 16 9 14.6569 9 13C9 11.3431 10.3431 10 12 10C13.6569 10 15 11.3431 15 13Z" stroke="#545454" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </span>
+                </div>
+
+                <button type="button" class="btn-cancelar" onclick="fecharModais()">Cancelar</button>
+                <button type="submit" class="btn-confirmar">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalExcluir" class="modal-overlay">
+        <div class="modal">
+            <h3 id="textoExcluir">Tem certeza que deseja excluir este usuário?</h3>
+            <div>
+                <button class="btn-cancelar" onclick="fecharModais()">Cancelar</button>
+                <a id="linkExcluir" href="#">
+                    <button type="button" class="btn-confirmar">Excluir</button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalAdicionar() {
+            document.getElementById("modalAdicionar").style.display = "flex";
+        }
+
+        function abrirModalEditar(id, usuario, senha) {
+            document.getElementById("modalEditar").style.display = "flex";
+            document.getElementById("editarUsuario").value = usuario;
+            document.getElementById("editarSenha").value = senha;
+            document.getElementById("formEditar").action = `/usuarios/editar/${id}/`;
+        }
+
+        function abrirModalExcluir(id, usuario) {
+            document.getElementById("modalExcluir").style.display = "flex";
+            document.getElementById("textoExcluir").textContent = `Tem certeza que deseja excluir o usuário "${usuario}"?`;
+            document.getElementById("linkExcluir").href = `/usuarios/excluir/${id}/`;
+        }
+
+        function fecharModais() {
+            document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+        }
+
+        function toggleSenha(inputId, el) {
+            const input = document.getElementById(inputId);
+            const isPassword = input.type === "password";
+            input.type = isPassword ? "text" : "password";
+
+            el.innerHTML = isPassword
+                ? `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10C4 10 5.6 15 12 15M12 15C18.4 15 20 10 20 10M12 15V18M18 17L16 14.5M6 17L8 14.5" stroke="#515151" stroke-linecap="round" stroke-linejoin="round"></path></svg>`
+                : `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#000000"><path d="M4 12C4 12 5.6 7 12 7M12 7C18.4 7 20 12 20 12M12 7V4M18 5L16 7.5M6 5L8 7.5M15 13C15 14.6569 13.6569 16 12 16C10.3431 16 9 14.6569 9 13C9 11.3431 10.3431 10 12 10C13.6569 10 15 11.3431 15 13Z" stroke="#545454" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciar Membros - {{ empresa.nome }}</title>
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      width: 420px;
+      padding: 25px 30px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    header h2 {
+      font-size: 1.2rem;
+      color: #111;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #666;
+    }
+
+    .close-btn:hover {
+      color: #000;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .add-member {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    select {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+
+    .add-member button {
+      background-color: #781835;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .add-member button:hover {
+      background-color: #5a1028;
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #111;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 150px;
+      overflow-y: auto;
+    }
+
+    .member {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8f8f8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      height: 25px;
+    }
+
+    .member-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .member-info p {
+      margin: 0;
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    .role {
+      color: #999;
+      font-size: 0.85rem;
+      margin-left: 10px;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #999;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      color: #5a1028;
+    }
+
+    .footer {
+      text-align: right;
+      margin-top: 20px;
+    }
+
+    .close-modal {
+      background: #111;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .close-modal:hover {
+      background: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="modal">
+    <header>
+      <h2>Gerenciar Membros</h2>
+      <button class="close-btn" onclick="window.location.href='{% url 'dashboard' %}'">×</button>
+    </header>
+
+    <p class="subtitle">Adicione ou remova membros da empresa</p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="add-member">
+        <select name="adicionar_membros">
+          <option disabled selected>Selecione um usuário</option>
+          {% for u in disponiveis %}
+            <option value="{{ u.id }}">{{ u.usuario }}</option>
+          {% empty %}
+            <option disabled>Todos os usuários já são membros</option>
+          {% endfor %}
+        </select>
+        <button type="submit" name="adicionar">Adicionar</button>
+      </div>
+    </form>
+
+    <h3>Membros Atuais ({{ membros_atual|length }})</h3>
+    <div class="member-list">
+      {% for m in membros_atual %}
+        <div class="member">
+          <div class="member-info">
+            <p>{{ m.usuario }}</p>
+          </div>
+
+          {% if empresa.dono.id == m.id %}
+            <span class="role">Proprietário</span>
+          {% else %}
+            <form method="POST" style="margin:0;">
+              {% csrf_token %}
+              <input type="hidden" name="remover_membros" value="{{ m.id }}">
+              <button type="submit" name="remover" class="remove-btn">✕</button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p style="color:#666; font-size:0.9rem;">Não há membros ainda</p>
+      {% endfor %}
+    </div>
+
+    <div class="footer">
+      <button class="close-modal" onclick="window.location.href='{% url 'dashboard' %}'">Fechar</button>
+    </div>
+  </div>
+
+</body>
+</html>

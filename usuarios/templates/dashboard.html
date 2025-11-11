@@ -1,0 +1,322 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #f9f9fb;
+            color: #75777b;
+            margin: 0;
+            padding: 0;
+        }
+        header { 
+            background: white;
+            padding: 15px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center; 
+        }
+        .container { 
+            width: 90%;
+            margin: 30px auto;
+        }
+        .container-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+        .empresa { 
+            background: white; 
+            padding: 20px; 
+            margin-bottom: 15px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .empresa h3 { 
+            margin: 0;
+            color: #1e1e1e;
+        }
+        .empresa p {
+            margin: 5px 0 0;
+            color: #75777b; }
+        .icone-link {
+            font-size: 22px;
+            color: #781835;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+        .icone-link:hover {
+            transform: translateX(3px);
+        }
+        .botoes {
+            display: flex;
+            gap: 25px;
+        }
+        button, a.botao {
+            background: #781835;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        a.botao:hover {
+            background: #5a1028;
+        }
+
+        .logo {
+            width: 125px;
+            height: auto;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background-color: transparent;
+            color: #781835;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .dropbtn:hover {
+            color: #5a1028;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 150px;
+            box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 10px 15px;
+            text-decoration: none;
+            display: block;
+            border-radius: 5px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dropdown.show .dropdown-content {
+            display: block;
+        }
+        .botao-ver-projeto {
+            font-size: 2rem;
+            height: 0.5rem;
+            font-weight: 800;
+            color: #5f1526;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .tag {
+            display: flex
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            text-align: center;
+            width: 350px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal input, .modal textarea {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .botoes-modal {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .modal button {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-cancelar {
+            background: #777;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        .btn-confirmar {
+            background: #781835;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        .btn-adicionar:hover, .btn-confirmar:hover {
+            background-color: #5f1526;
+        }
+        
+        .btn-cancelar:hover {
+            background-color: #666;
+        }
+
+        .txt-gerenciar {
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+            color: #5f1526;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img class="logo" src="{% static 'img/akaer-logo.png' %}" alt="Logo Akaer">
+        {% if messages %}
+        <div id="messages">
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div>
+            <a class="txt-gerenciar" c href="{% url 'gerenciar_usuarios' %}">Gerenciar Usuários</a>
+        </div>
+    </header>
+    <div class="container">
+        <div class="container-header">
+            <h3>Suas Empresas</h3>
+            <button class="botao" onclick="abrirModal('modalNovaEmpresa')">+ Nova Empresa</button>
+        </div>
+        {% if empresas %}
+            {% for empresa in empresas %}
+                <div class="empresa">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <h3 style="margin: 0;">{{ empresa.nome }}</h3>
+                            {% if empresa.eh_proprietario %}
+                                <span class="badge" style="background-color:#5a1028; color:white; padding:3px 8px; border-radius:12px; font-size:12px;">Proprietário</span>
+                            {% else %}
+                                <span class="badge" style="background-color:#1e1e1e; color:white; padding:3px 8px; border-radius:12px; font-size:12px;">Membro</span>
+                            {% endif %}
+                        </div>
+                        <p style="font-size: 14px; color: #777;">{{ empresa.descricao |truncatechars:325 }}</p>
+                        <p style="font-size: 11px; color: #777;">👥 {{ empresa.membros_count }} membros na empresa</p>
+
+                        
+                    </div>
+
+                    <div class="botoes">
+                        <div class="dropdown">
+                            {% if empresa.eh_proprietario %}
+                            <button class="dropbtn">⋮</button>
+                            <div class="dropdown-content">
+                                    <a href="{% url 'gerenciar_membros_empresa' empresa.id %}">Gerenciar Membros</a>
+                                    <a href="#" onclick="abrirEditarEmpresa({{ empresa.id }}, '{{ empresa.nome }}', '{{ empresa.descricao }}')">Editar</a>
+                                    <a href="#" onclick="abrirExcluirEmpresa({{ empresa.id }}, '{{ empresa.nome }}')">Excluir</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'projetos' empresa.id %}" class="botao-ver-projeto">›</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhuma empresa cadastrada ainda.</p>
+        {% endif %}
+    </div>
+
+    {% include 'modais/modal_nova_empresa.html' %}
+    {% include 'modais/modal_editar_empresa.html' %}
+    {% include 'modais/modal_excluir_empresa.html' %}
+
+    <script>
+        document.querySelectorAll('.dropbtn').forEach(button => {
+            button.addEventListener('click', function(event) {
+                event.stopPropagation();
+                const dropdown = this.parentElement;
+                dropdown.classList.toggle('show');
+            });
+        });
+
+        window.addEventListener('click', () => {
+            document.querySelectorAll('.dropdown').forEach(drop => drop.classList.remove('show'));
+        });
+
+        function abrirModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function fecharModal() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        }
+
+        function abrirEditarEmpresa(id, nome, descricao) {
+            const form = document.getElementById('formEditarEmpresa');
+            document.getElementById('editarNome').value = nome;
+            document.getElementById('editarDescricao').value = descricao;
+            form.action = `/empresa/editar/${id}/`;
+            abrirModal('modalEditarEmpresa');
+        }
+
+        function abrirExcluirEmpresa(id, nome) {
+            document.getElementById('empresaExcluirNome').textContent = nome;
+            document.getElementById('formExcluirEmpresa').action = `/empresa/excluir/${id}/`;
+            abrirModal('modalExcluirEmpresa');
+        }
+    </script>
+</body>
+</html>

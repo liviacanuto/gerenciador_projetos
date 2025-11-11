@@ -1,0 +1,361 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ empresa.nome }} - Projetos</title>
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #f9f9fb;
+            color: #75777b;
+            margin: 0;
+            padding: 0;
+        }
+
+        header { 
+            background: white;
+            padding: 15px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center; 
+        }
+
+        .logo {
+            width: 125px;
+            height: auto;
+        }
+
+        .container {
+            width: 90%;
+            margin: 30px auto;
+        }
+
+        .container-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .container-header a {
+            text-decoration: none;
+            color: #781835;
+            font-weight: bold;
+        }
+
+        .novo-projeto {
+            background: #781835;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .novo-projeto:hover {
+            background-color: #5a1028;
+        }
+
+        .empresa-info {
+            margin-bottom: 30px;
+        }
+
+        .empresa-nome {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e1e1e;
+            margin: 0;
+        }
+
+        .empresa-descricao {
+            color: #75777b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        h3 {
+            color: #1e1e1e;
+        }
+
+        .projetos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .projeto-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .projeto-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .projeto-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .projeto-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .projeto-nome {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1e1e1e;
+        }
+
+        .projeto-descricao {
+            font-size: 14px;
+            color: #75777b;
+            margin: 12px 0;
+        }
+
+        .projeto-footer {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background-color: transparent;
+            color: #781835;
+            cursor: pointer;
+            font-size: 1.3rem;
+            border: none;
+        }
+
+        .dropbtn:hover {
+            color: #5a1028;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 150px;
+            box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 10px 15px;
+            text-decoration: none;
+            display: block;
+            border-radius: 5px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dropdown.show .dropdown-content {
+            display: block;
+        }
+
+        /* MODAIS estilo dashboard */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            text-align: center;
+            width: 350px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal input, .modal textarea {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .botoes-modal {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .btn-cancelar {
+            background: #777;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        .btn-confirmar {
+            background: #781835;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        .btn-confirmar:hover {
+            background-color: #5f1526;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #666;
+        }
+
+        .txt-gerenciar {
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+            color: #5f1526;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img class="logo" src="{% static 'img/akaer-logo.png' %}" alt="Logo Akaer">
+        {% if messages %}
+        <div id="messages">
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div>
+            <a class="txt-gerenciar" c href="{% url 'gerenciar_usuarios' %}">Gerenciar Usuários</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="container-header">
+            <a href="{% url 'dashboard' %}">← Voltar ao Dashboard</a>
+            <button class="novo-projeto" onclick="abrirModal('modalNovoProjeto')">+ Novo Projeto</button>
+        </div>
+
+        <div class="empresa-info">
+            <h2 class="empresa-nome">{{ empresa.nome }}</h2>
+            <p class="empresa-descricao">{{ empresa.descricao|default:"Lorem ipsum dolor sit amet, consectetur adipiscing elit." }}</p>
+        </div>
+
+        <h3>Seus projetos</h3>
+        {% if projetos %}
+            <div class="projetos-grid">
+                {% for projeto in projetos %}
+                    <div class="projeto-card">
+                        <div class="projeto-header">
+                            <div class="projeto-info">
+                                <span class="projeto-nome">{{ projeto.nome }}</span>
+                                {% if projeto.eh_proprietario %}
+                                    <span class="badge" style="background-color:#5a1028; color:white; padding:3px 8px; border-radius:12px; font-size:12px;">Proprietário</span>
+                                {% else %}
+                                    <span class="badge" style="background-color:#1e1e1e; color:white; padding:3px 8px; border-radius:12px; font-size:12px;">Membro</span>
+                                {% endif %}
+                            </div>
+                            {% if projeto.eh_proprietario %}
+                                <div class="dropdown">
+                                    <button class="dropbtn">⋮</button>
+                                    <div class="dropdown-content">
+                                        <a href="{% url 'gerenciar_membros_projeto' projeto.id %}">Gerenciar Membros</a>
+                                        <a href="#" onclick="abrirEditarProjeto('{{ projeto.id }}', '{{ projeto.nome }}', '{{ projeto.descricao|escapejs }}')">Editar</a>
+                                        <a href="#" onclick="abrirExcluirProjeto('{{ projeto.id }}', '{{ projeto.nome }}')">Excluir</a>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <p class="projeto-descricao">{{ projeto.descricao|truncatechars:120 }}</p>
+                        <div class="projeto-footer">
+                            👥 {{ projeto.membros_count }} membros
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Nenhum projeto cadastrado ainda.</p>
+        {% endif %}
+    </div>
+
+    {% include 'modais/modal_novo_projeto.html' %}
+    {% include 'modais/modal_editar_projeto.html' %}
+    {% include 'modais/modal_excluir_projeto.html' %}
+
+    <script>
+
+        document.querySelectorAll('.dropbtn').forEach(button => {
+            button.addEventListener('click', function(event) {
+                event.stopPropagation();
+                const dropdown = this.parentElement;
+                dropdown.classList.toggle('show');
+            });
+        });
+
+        window.addEventListener('click', () => {
+            document.querySelectorAll('.dropdown').forEach(drop => drop.classList.remove('show'));
+        });
+
+        function abrirModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function fecharModal() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        }
+
+        function abrirEditarProjeto(id, nome, descricao) {
+            document.getElementById('editNome').value = nome;
+            document.getElementById('editDescricao').value = descricao;
+            const form = document.getElementById('formEditarProjeto');
+            form.action = `/projeto/editar/${id}/`;
+            abrirModal('modalEditarProjeto');
+        }
+
+        function abrirExcluirProjeto(id, nome) {
+            document.getElementById('deleteNome').textContent = nome;
+            const form = document.getElementById('formExcluirProjeto');
+            form.action = `/projeto/excluir/${id}/`;
+            abrirModal('modalExcluirProjeto');
+        }
+    </script>
+</body>
+</html>

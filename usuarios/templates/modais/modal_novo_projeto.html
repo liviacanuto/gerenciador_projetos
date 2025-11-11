@@ -1,0 +1,14 @@
+<div id="modalNovoProjeto" class="modal-overlay">
+    <div class="modal">
+        <h3>Novo Projeto</h3>
+        <form method="post" action="{% url 'novo_projeto' empresa.id %}">
+            {% csrf_token %}
+            <input type="text" name="nome" placeholder="Nome do projeto" required>
+            <textarea name="descricao" placeholder="Descrição" rows="3"></textarea>
+            <div class="botoes-modal">
+                <button type="button" class="btn-cancelar" onclick="fecharModal('modalNovoProjeto')">Cancelar</button>
+                <button type="submit" class="btn-confirmar">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
